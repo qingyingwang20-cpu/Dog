@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狗狗世界</title>
+  <style>
+    :root {
+      --bg: #fff8f1;
+      --bg-soft: #fff1e2;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 159, 67, 0.16);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #ff9f43;
+      --primary-deep: #f68b1f;
+      --shadow: 0 18px 40px rgba(177, 103, 25, 0.12);
+      --shadow-strong: 0 26px 60px rgba(177, 103, 25, 0.18);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 159, 67, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(255, 186, 122, 0.22), transparent 26%),
+        linear-gradient(180deg, #fffdfb 0%, var(--bg) 44%, #fff 100%);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.36)),
+        linear-gradient(135deg, rgba(255, 159, 67, 0.03) 25%, transparent 25%, transparent 50%, rgba(255, 159, 67, 0.03) 50%, rgba(255, 159, 67, 0.03) 75%, transparent 75%, transparent);
+      background-size: auto, 28px 28px;
+      opacity: 0.22;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 60px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 28px 30px;
+      border: 1px solid rgba(255, 159, 67, 0.12);
+      border-radius: 36px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 248, 240, 0.86));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 159, 67, 0.22) 0%, rgba(255, 159, 67, 0.08) 45%, transparent 70%);
+    }
+
+    .hero-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: rgba(255, 159, 67, 0.1);
+      color: var(--primary-deep);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .search-toggle {
+      width: 54px;
+      height: 54px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--primary-deep);
+      box-shadow: 0 12px 28px rgba(255, 159, 67, 0.18);
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .search-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(255, 159, 67, 0.22);
+      background: #fff;
+    }
+
+    .search-toggle svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 10px 24px rgba(255, 159, 67, 0.18);
+      font-size: 26px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      display: none;
+    }
+
+    .stats {
+      display: none;
+    }
+
+    .search-panel {
+      position: absolute;
+      right: 28px;
+      top: 78px;
+      z-index: 5;
+      width: min(320px, calc(100vw - 56px));
+      padding: 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 159, 67, 0.18);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 20px 42px rgba(120, 66, 0, 0.14);
+      backdrop-filter: blur(12px);
+    }
+
+    .search-panel.hidden {
+      display: none !important;
+    }
+
+    .search-panel label {
+      display: block;
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1px solid rgba(255, 159, 67, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--text);
+      background: #fffaf4;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: rgba(255, 159, 67, 0.55);
+      box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.12);
+    }
+
+    .search-meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 36px 4px 18px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      padding: 24px;
+      text-align: left;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      min-height: 190px;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-strong);
+      border-color: rgba(255, 159, 67, 0.3);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -20px auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 159, 67, 0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    .emoji {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff4e8, #fff);
+      font-size: 54px;
+      box-shadow: inset 0 0 0 1px rgba(255, 159, 67, 0.08);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+
+    .tags {
+      display: none;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #9a5310;
+      background: rgba(255, 159, 67, 0.14);
+    }
+
+    .progress-row {
+      margin-top: 16px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: #374151;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #f4efe9;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffb15f, #ff8f1d);
+      transition: width 240ms ease;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .meta {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(248, 248, 248, 0.9);
+      border: 1px solid rgba(229, 231, 235, 0.85);
+    }
+
+    .meta-label {
+      color: #6b7280;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .meta-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 42px 18px;
+      border-radius: 24px;
+      border: 1px dashed rgba(255, 159, 67, 0.32);
+      background: rgba(255, 255, 255, 0.74);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(17, 24, 39, 0.62);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal.open {
+      display: flex;
+      animation: fadeIn 160ms ease-out;
+    }
+
+    .modal-panel {
+      position: relative;
+      width: min(860px, 100%);
+      max-height: min(88vh, 900px);
+      overflow: auto;
+      padding: 28px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 250, 245, 0.98));
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.28);
+      transform-origin: center;
+      animation: popIn 180ms ease-out;
+    }
+
+    .close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      background: #ffe7cf;
+      color: var(--primary-deep);
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .modal-emoji {
+      width: 180px;
+      height: 180px;
+      display: grid;
+      place-items: center;
+      border-radius: 30px;
+      background: linear-gradient(180deg, #fff4e8, #ffffff);
+      font-size: 104px;
+      box-shadow: inset 0 0 0 1px rgba(255, 159, 67, 0.12);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-desc {
+      margin: 12px 0 24px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1.02rem;
+    }
+
+    .modal-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 20px, 1200px);
+        padding-top: 16px;
+      }
+
+      .hero {
+        padding: 26px 18px 22px;
+        border-radius: 28px;
+      }
+
+      .hero-top {
+        align-items: center;
+      }
+
+      .section-title {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .card {
+        min-height: unset;
+      }
+
+      .modal {
+        padding: 12px;
+      }
+
+      .modal-panel {
+        padding: 22px 18px;
+        border-radius: 26px;
+      }
+
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-emoji {
+        width: 140px;
+        height: 140px;
+        font-size: 78px;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <span class="brand-badge">🐶</span>
+          <span>狗狗世界</span>
+        </div>
+        <button id="search-toggle" class="search-toggle" type="button" aria-label="搜索犬种">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+      </div>
+      <h1>认识这些可爱的狗狗</h1>
+
+      <div id="search-panel" class="search-panel hidden" aria-label="搜索面板">
+        <label for="search-input">搜索犬种名字</label>
+        <input id="search-input" class="search-input" type="text" placeholder="输入犬种名称..." autocomplete="off">
+        <div id="search-meta" class="search-meta">显示全部 9 个犬种</div>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <div>
+        <h2>犬种卡片</h2>
+      </div>
+    </div>
+
+    <section id="dog-grid" class="grid" aria-label="狗狗卡片列表"></section>
+  </main>
+
+  <div id="dog-modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+      <button class="close" type="button" aria-label="关闭弹窗">×</button>
+      <div class="modal-body">
+        <div id="modal-emoji" class="modal-emoji">🐶</div>
+        <div>
+          <div class="modal-top">
+            <h2 id="modal-name" class="modal-title">狗狗名称</h2>
+          </div>
+          <p id="modal-desc" class="modal-desc">这里是关于这只狗狗的简短描述。</p>
+
+          <div class="progress-row">
+            <div class="progress-head">
+              <span>掉毛严重程度</span>
+              <span id="modal-shedding-text">4 / 5</span>
+            </div>
+            <div class="progress" aria-hidden="true">
+              <div id="modal-shedding-bar" class="progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta">
+              <div class="meta-label">平均寿命</div>
+              <div id="modal-lifespan" class="meta-value">12-15 年</div>
+            </div>
+            <div class="meta">
+              <div class="meta-label">成年体型</div>
+              <div id="modal-size" class="meta-value">小型</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dogsData = [
+      { id: 1, name: "柯基犬", emoji: "🐕", desc: "性格温和、精力充沛的小短腿，特别聪明，也很友好。", shedding: 4, lifespan: "12-15 年", size: "小型 (10-14kg)" },
+      { id: 2, name: "金毛寻回犬", emoji: "🦮", desc: "友善、可靠、极有耐心的家庭犬，智商高，也很容易训练。", shedding: 5, lifespan: "10-12 年", size: "大型 (25-34kg)" },
+      { id: 3, name: "哈士奇", emoji: "🐺", desc: "精力旺盛的雪橇犬，性格独立，有时会显得有点“二”。", shedding: 4, lifespan: "12-14 年", size: "中大型 (16-27kg)" },
+      { id: 4, name: "柴犬", emoji: "🐕", desc: "独立、固执但对主人忠诚的日本犬种，爱干净。", shedding: 3, lifespan: "12-15 年", size: "中型 (8-11kg)" },
+      { id: 5, name: "边境牧羊犬", emoji: "🐕", desc: "智商非常高的工作犬，需要大量身体和脑力运动。", shedding: 3, lifespan: "12-15 年", size: "中型 (12-20kg)" },
+      { id: 6, name: "法国斗牛犬", emoji: "🛥️", desc: "安静、亲人，不需要太多运动，适合城市公寓饲养。", shedding: 2, lifespan: "10-12 年", size: "小型 (9-13kg)" },
+      { id: 7, name: "萨摩耶", emoji: "☃️", desc: "有着著名的“萨摩耶微笑”，温和、守纪律，但掉毛严重。", shedding: 5, lifespan: "12-14 年", size: "中大型 (16-30kg)" },
+      { id: 8, name: "贵宾犬", emoji: "🐩", desc: "聪明、活泼、气质高雅，几乎不掉毛，适合过敏体质。", shedding: 1, lifespan: "12-18 年", size: "跨度大（玩具型到标准型）" },
+      { id: 9, name: "德国牧羊犬", emoji: "🐕", desc: "自信、勇敢且极易训练，常用于警犬和导盲犬工作。", shedding: 4, lifespan: "9-13 年", size: "大型 (22-40kg)" }
+    ];
+
+    const grid = document.getElementById("dog-grid");
+    const modal = document.getElementById("dog-modal");
+    const modalPanel = modal.querySelector(".modal-panel");
+    const modalClose = modal.querySelector(".close");
+    const searchToggle = document.getElementById("search-toggle");
+    const searchPanel = document.getElementById("search-panel");
+    const searchInput = document.getElementById("search-input");
+    const searchMeta = document.getElementById("search-meta");
+
+    const refs = {
+      emoji: document.getElementById("modal-emoji"),
+      name: document.getElementById("modal-name"),
+      desc: document.getElementById("modal-desc"),
+      sheddingText: document.getElementById("modal-shedding-text"),
+      sheddingBar: document.getElementById("modal-shedding-bar"),
+      lifespan: document.getElementById("modal-lifespan"),
+      size: document.getElementById("modal-size")
+    };
+
+    function renderCards() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const filteredDogs = dogsData.filter((dog) => dog.name.toLowerCase().includes(keyword));
+
+      grid.innerHTML = filteredDogs.length ? filteredDogs.map((dog) => `
+        <button class="card" type="button" data-id="${dog.id}" aria-label="查看 ${dog.name} 详情">
+          <div class="emoji" aria-hidden="true">${dog.emoji}</div>
+          <h3>${dog.name}</h3>
+        </button>
+      `).join("") : `<div class="empty">没有找到匹配的犬种</div>`;
+
+      searchMeta.textContent = keyword
+        ? `找到 ${filteredDogs.length} 个匹配结果`
+        : `显示全部 ${dogsData.length} 个犬种`;
+    }
+
+    function toggleSearch(open) {
+      const shouldOpen = typeof open === "boolean" ? open : searchPanel.classList.contains("hidden");
+      searchPanel.classList.toggle("hidden", !shouldOpen);
+      searchToggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      if (shouldOpen) {
+        searchInput.focus();
+        searchInput.select();
+      } else {
+        searchInput.value = "";
+        renderCards();
+      }
+    }
+
+    function openModal(dogId) {
+      const dog = dogsData.find((item) => item.id === dogId);
+      if (!dog) return;
+
+      refs.emoji.textContent = dog.emoji;
+      refs.name.textContent = dog.name;
+      refs.desc.textContent = dog.desc;
+      refs.sheddingText.textContent = `${dog.shedding} / 5`;
+      refs.sheddingBar.style.width = `${(dog.shedding / 5) * 100}%`;
+      refs.lifespan.textContent = dog.lifespan;
+      refs.size.textContent = dog.size;
+
+      modal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        modal.classList.add("open");
+      });
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      setTimeout(() => {
+        if (!modal.classList.contains("open")) {
+          modal.classList.add("hidden");
+        }
+      }, 160);
+    }
+
+    grid.addEventListener("click", (event) => {
+      const card = event.target.closest(".card");
+      if (!card) return;
+      openModal(Number(card.dataset.id));
+    });
+
+    searchToggle.addEventListener("click", () => {
+      toggleSearch();
+    });
+
+    searchInput.addEventListener("input", renderCards);
+
+    document.addEventListener("click", (event) => {
+      if (searchPanel.classList.contains("hidden")) return;
+      if (searchPanel.contains(event.target) || searchToggle.contains(event.target)) return;
+      toggleSearch(false);
+    });
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    modalClose.addEventListener("click", closeModal);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && document.activeElement !== searchInput) {
+        event.preventDefault();
+        toggleSearch(true);
+        return;
+      }
+
+      if (event.key === "Escape" && modal.classList.contains("open")) {
+        closeModal();
+      }
+
+      if (event.key === "Escape" && !searchPanel.classList.contains("hidden")) {
+        toggleSearch(false);
+      }
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>
